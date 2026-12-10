@@ -1,0 +1,48 @@
+[package]
+name = "hasard-lm75a"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+authors = ["Jorge Andre Castro"]
+description = "Async no_std LM75A temperature sensor driver for RISC-V (Hasard) or Embassy on ARM."
+documentation = "https://docs.rs/hasard-lm75a"
+readme = "README.md"
+keywords = ["hasard", "lm75a", "temperature", "thermostat", "no-std"]
+categories = ["embedded", "no-std", "hardware-support"]
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/jorgeandrecastro/hasard-lm75a"
+exclude = [".github/"]
+
+[lib]
+name = "hasard_lm75a"
+path = "src/lib.rs"
+
+[features]
+default = ["riscv"]
+
+# Hasard async for RISC-V
+riscv = ["time-riscv"]
+time-riscv = ["dep:hasard-time"]
+
+# Embassy for ARM
+arm = ["time-arm"]
+time-arm = ["dep:embassy-time"]
+
+# Derive `defmt::Format` on the public types.
+defmt = ["dep:defmt"]
+
+[dependencies]
+embedded-hal-async = "1.0"
+
+embassy-time = { version = "0.5", optional = true, default-features = false }
+
+hasard-time = { package = "hasard-time", version = "0.5", optional = true, default-features = false }
+
+defmt = { version = "0.3", optional = true }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

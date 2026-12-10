@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  RUSTDOCFLAGS: -D warnings
+
+jobs:
+  host:
+    name: Host (tests, lint, docs)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - run: cargo fmt --all -- --check
+      # No time backend on the host: tests bring their own delay.
+      - run: cargo clippy --no-default-features --all-targets -- -D warnings
+      - run: cargo test --no-default-features
+      - run: cargo doc --no-default-features --no-deps
+
+  riscv:
+    name: RISC-V (hasard-time)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: riscv32imac-unknown-none-elf
+      - run: cargo build --release --target riscv32imac-unknown-none-elf
+      - run: cargo build --release --target riscv32imac-unknown-none-elf --features defmt
+
+  arm:
+    name: ARM (embassy-time)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: thumbv6m-none-eabi
+      - run: cargo build --release --no-default-features --features arm --target thumbv6m-none-eabi
